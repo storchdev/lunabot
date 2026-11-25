@@ -17,6 +17,7 @@ dependencies = [
     "matplotlib>=3.10.7",
     "num2words>=0.5.14",
     "parsedatetime>=2.6",
+    "pillow>=13.0.0",
     "prettytable>=3.16.0",
     "pytz>=2025.2",
     "rapidfuzz>=3.14.1",
