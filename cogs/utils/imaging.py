@@ -90,7 +90,7 @@ def generate_rank_card(
     im = _template(card).copy()
 
     av_size = (AV_BOX[2] - AV_BOX[0], AV_BOX[3] - AV_BOX[1])
-    with Image.open(av_file) as av:
+    with Image.open(av_file, formats=["PNG"]) as av:
         av = av.convert("RGBA").resize(av_size, Image.LANCZOS)
     mask = _aa_mask(av_size, "ellipse")
     av.putalpha(ImageChops.multiply(av.getchannel("A"), mask))
