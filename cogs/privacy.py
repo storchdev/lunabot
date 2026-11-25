@@ -10,6 +10,16 @@ if TYPE_CHECKING:
 MESSAGE_STATS_RETENTION_DAYS = 30
 AFK_RETENTION_DAYS = 30
 
+STAFF_STATS_BLOCKED_MSG = (
+    "Staff message statistics are used for the weekly staff message quota, "
+    "so they can't be turned off. Please discuss this with the owner."
+)
+
+
+def _has_staff_role(bot: "LunaBot", member) -> bool:
+    staff_role_id = bot.vars.get("staff-role-id")
+    return any(r.id == staff_role_id for r in getattr(member, "roles", []))
+
 
 class Privacy(commands.Cog):
     """User-facing privacy controls for optional bot features."""
@@ -100,6 +110,9 @@ class Privacy(commands.Cog):
     async def message_stats(self, ctx, enabled: bool):
         """Choose whether your future messages count toward bot statistics."""
         opt_out = not enabled
+        if opt_out and _has_staff_role(self.bot, ctx.author):
+            await ctx.send(STAFF_STATS_BLOCKED_MSG, ephemeral=True)
+            return
         await self.bot.db.execute(
             "INSERT INTO privacy_preferences (user_id, message_stats_opt_out) "
             "VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE "
@@ -121,6 +134,9 @@ class Privacy(commands.Cog):
     @privacy.command(name="clear")
     async def clear(self, ctx):
         """Delete your AFK reason and message statistics; stop future stats collection."""
+        if _has_staff_role(self.bot, ctx.author):
+            await ctx.send(STAFF_STATS_BLOCKED_MSG, ephemeral=True)
+            return
         async with self.bot.db.acquire() as connection:
             async with connection.transaction():
                 await connection.execute(

@@ -398,3 +398,22 @@ CREATE TABLE IF NOT EXISTS rrs (
   req_time INTEGER,
   no_time_msg TEXT
 );
+
+CREATE TABLE IF NOT EXISTS staff_breaks (
+  id SERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  start_time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  end_time TIMESTAMPTZ,
+  reason TEXT,
+  created_by BIGINT
+);
+CREATE INDEX IF NOT EXISTS idx_staff_breaks_user ON staff_breaks(user_id);
+
+CREATE TABLE IF NOT EXISTS staff_strikes (
+  id SERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  week_start TIMESTAMPTZ NOT NULL,
+  message_count INTEGER NOT NULL,
+  time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (user_id, week_start)
+);
