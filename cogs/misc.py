@@ -63,11 +63,22 @@ class Misc(commands.Cog):
     @staff_only()
     @general_only()
     @commands.cooldown(1, 3600, commands.BucketType.guild)
-    async def topic(self, ctx):
-        """Get a random topic to talk about"""
-        with open("cogs/static/topics.json") as f:
-            topics: list[str] = json.load(f)
+    async def topic(self, ctx, *, question: str | None = None):
+        """Get a random topic to talk about, or post your own"""
+        if question:
+            # Slash commands have no user message to delete
+            if ctx.interaction is None:
+                try:
+                    await ctx.message.delete()
+                except discord.HTTPException:
+                    pass
+            layout = self.bot.get_layout("topic")
+            return await layout.send(ctx, repls={"question": question})
 
+        with open("cogs/static/topics.json") as f:
+            data: dict[str, list[str]] = json.load(f)
+
+        topics = data["new"]
         if len(topics) == 0:
             return await ctx.send("Uh oh, no more topics to be found!")
 
@@ -78,8 +89,9 @@ class Misc(commands.Cog):
 
         if self.bot.vars.get("remove-topic-after-use") == 1:
             topics.remove(topic)
+            data.setdefault("used", []).append(topic)
             with open("cogs/static/topics.json", "w") as f:
-                json.dump(topics, f, indent=4)
+                json.dump(data, f, indent=4)
 
             priv = self.bot.get_var_channel("private")
             assert isinstance(priv, discord.TextChannel)
