@@ -234,6 +234,24 @@ class PaginatedHelpCommand(commands.HelpCommand):
             }
         )
 
+    async def command_callback(self, ctx: Context, /, *, command: Optional[str] = None):
+        # `!help search [limit] <query>` -> `!searchcmds [limit] <query>`
+        if command is not None:
+            first, _, rest = command.strip().partition(" ")
+            search_cmd = ctx.bot.get_command("searchcmds")
+            if first.lower() == "search" and search_cmd is not None:
+                rest = rest.strip()
+                limit = 25
+                head, _, tail = rest.partition(" ")
+                if head.isdigit() and tail.strip():
+                    limit, rest = int(head), tail.strip()
+                if not rest:
+                    return await ctx.send(
+                        f"Usage: `{ctx.clean_prefix}help search [limit] <query>`"
+                    )
+                return await ctx.invoke(search_cmd, limit=limit, query=rest)
+        return await super().command_callback(ctx, command=command)
+
     async def on_help_command_error(self, ctx: Context, error: commands.CommandError):
         if isinstance(error, commands.CommandInvokeError):
             # Ignore missing permission errors
