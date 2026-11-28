@@ -10,9 +10,13 @@ from discord.ext import commands, tasks
 
 from config import DEFAULT_TIMEZONE
 
-from .privacy import MESSAGE_STATS_RETENTION_DAYS
+from .privacy import (
+    MESSAGE_STATS_RETENTION_DAYS,
+    STAFF_QUOTA_ENABLED_VAR,
+    staff_quotas_enabled,
+)
 from .utils import next_sunday
-from .utils.checks import admin_only, staff_only
+from .utils.checks import admin_only, is_admin, staff_only
 from .vars import set_var
 
 if TYPE_CHECKING:
@@ -92,6 +96,11 @@ class StaffQuota(commands.Cog):
         value = self.bot.vars.get(QUOTA_VAR)
         return value if isinstance(value, int) else DEFAULT_QUOTA
 
+    def quota_channel_id(self) -> int | None:
+        """The only channel whose messages count toward the quota."""
+        value = self.bot.vars.get("general-channel-id")
+        return value if isinstance(value, int) else None
+
     def staff_members(self) -> list[discord.Member]:
         guild = self.bot.get_guild(self.bot.GUILD_ID)
         if guild is None:
@@ -131,19 +140,31 @@ class StaffQuota(commands.Cog):
             discord.utils.utcnow(),
         )
 
+    async def message_counts(
+        self, user_ids: list[int], start: datetime, end: datetime
+    ) -> dict[int, int]:
+        """Quota-eligible message counts (general channel only) in [start, end)."""
+        channel_id = self.quota_channel_id()
+        if channel_id is None:
+            # Don't silently count 0 for everyone (that would flag all staff).
+            raise RuntimeError("general-channel-id var is not set")
+        rows = await self.bot.db.fetch(
+            "SELECT user_id, COUNT(*) AS n FROM message_data "
+            "WHERE time >= $1 AND time < $2 AND user_id = ANY($3::bigint[]) "
+            "AND channel_id = $4 "
+            "GROUP BY user_id",
+            start,
+            end,
+            user_ids,
+            channel_id,
+        )
+        return {r["user_id"]: r["n"] for r in rows}
+
     async def build_entries(self, start: datetime, end: datetime) -> list[StaffEntry]:
         members = self.staff_members()
         ids = [m.id for m in members]
 
-        rows = await self.bot.db.fetch(
-            "SELECT user_id, COUNT(*) AS n FROM message_data "
-            "WHERE time >= $1 AND time < $2 AND user_id = ANY($3::bigint[]) "
-            "GROUP BY user_id",
-            start,
-            end,
-            ids,
-        )
-        counts = {r["user_id"]: r["n"] for r in rows}
+        counts = await self.message_counts(ids, start, end)
         on_break = await self.users_on_break(ids, start, end)
         strikes = await self.strike_counts(ids)
         quota = self.quota
@@ -206,25 +227,15 @@ class StaffQuota(commands.Cog):
     # ------------------------------------------------------------------ report
 
     async def run_weekly_report(self, start: datetime, end: datetime):
-        """Score the week [start, end): strike misses, post overview + news."""
+        """Score the week [start, end): post overview + news. Strikes are manual."""
+        if not staff_quotas_enabled(self.bot):
+            return
         week_key = start.astimezone(ZoneInfo(DEFAULT_TIMEZONE)).date().isoformat()
         if self.bot.vars.get(LAST_REPORT_VAR) == week_key:
             return  # already reported (restart / early wake)
 
         entries = await self.build_entries(start, end)
         missed = [e for e in entries if e.status == "missed"]
-
-        for e in missed:
-            inserted = await self.bot.db.fetchval(
-                "INSERT INTO staff_strikes (user_id, week_start, message_count) "
-                "VALUES ($1, $2, $3) ON CONFLICT (user_id, week_start) DO NOTHING "
-                "RETURNING id",
-                e.id,
-                start,
-                e.count,
-            )
-            if inserted is not None:
-                e.strikes += 1
 
         await set_var(self.bot, LAST_REPORT_VAR, week_key)
 
@@ -245,26 +256,13 @@ class StaffQuota(commands.Cog):
                 f"**{self.quota}** messages for **{fmt_week(start, end)}**:",
             ]
             for e in missed:
-                lines.append(
-                    f"- {e.mention}: {e.count} messages "
-                    f"(strike {e.strikes}/{STRIKE_LIMIT})"
-                )
+                lines.append(f"- {e.mention}: {e.count} messages")
             lines.append(
-                "-# If you need time off, please ask an admin to put you on break."
+                "-# If you need time off, use `!staffbreak start [duration] [reason]`."
             )
             await news.send(
                 "\n".join(lines),
                 allowed_mentions=discord.AllowedMentions(users=True),
-            )
-
-        over = [e for e in missed if e.strikes >= STRIKE_LIMIT]
-        if private is not None and over:
-            await private.send(
-                f"**Demotion review:** the following staff have reached "
-                f"{STRIKE_LIMIT}+ quota strikes. Use `!staffstrikes clear` after "
-                f"handling.\n"
-                + "\n".join(f"- {e.mention} ({e.strikes} strikes)" for e in over),
-                allowed_mentions=discord.AllowedMentions.none(),
             )
 
     @tasks.loop(seconds=0)
@@ -282,7 +280,7 @@ class StaffQuota(commands.Cog):
     async def before_weekly_report_loop(self):
         await self.bot.wait_until_ready()
         # Catch up on a report missed while the bot was down. Only once the
-        # system has reported before, so the first deploy doesn't strike
+        # system has reported before, so the first deploy doesn't call out
         # everyone for a week nobody knew was being tracked.
         if self.bot.vars.get(LAST_REPORT_VAR) is None:
             return
@@ -294,6 +292,31 @@ class StaffQuota(commands.Cog):
             self.bot.log(f"staff quota catch-up failed: {e!r}")
 
     # ---------------------------------------------------------------- commands
+
+    @commands.command(aliases=["togglequotas", "quotas"])
+    @admin_only()
+    async def staffquota(self, ctx, state: Optional[bool] = None):
+        """Turn staff message quotas on/off. No argument toggles.
+
+        While off: no Sunday report or news post, and staff may opt out of
+        message stats again. Viewing/break/strike commands still work.
+        """
+        if state is None:
+            state = not staff_quotas_enabled(self.bot)
+        if state and not staff_quotas_enabled(self.bot):
+            # Mark the last finished week as handled so a restart's catch-up
+            # doesn't report on a week when quotas were off.
+            cur_start, _ = current_week_bounds()
+            prev_key = (cur_start - timedelta(days=7)).date().isoformat()
+            await set_var(self.bot, LAST_REPORT_VAR, prev_key)
+        await set_var(self.bot, STAFF_QUOTA_ENABLED_VAR, "1" if state else "0")
+        if state:
+            await ctx.send(
+                f"Staff quotas are **on** ({self.quota} messages/week). "
+                f"The next report runs {discord.utils.format_dt(next_sunday(), 'R')}."
+            )
+        else:
+            await ctx.send("Staff quotas are **off**.")
 
     @commands.command(aliases=["staffmsgs"])
     @staff_only()
@@ -344,12 +367,33 @@ class StaffQuota(commands.Cog):
         )
         await ctx.send(embed=embed)
 
+    async def break_target(
+        self, ctx, member: Optional[discord.Member]
+    ) -> discord.Member | None:
+        """Resolve whose break to change; only admins may target someone else."""
+        if member is None or member == ctx.author:
+            return ctx.author
+        if not is_admin(ctx):
+            await ctx.send("Only admins can manage other people's breaks.")
+            return None
+        return member
+
     @staffbreak.command(name="start")
-    @admin_only()
+    @staff_only()
     async def staffbreak_start(
-        self, ctx, member: discord.Member, *, duration_and_reason: Optional[str] = None
+        self,
+        ctx,
+        member: Optional[discord.Member] = None,
+        *,
+        duration_and_reason: Optional[str] = None,
     ):
-        """Put a staff member on break. `!staffbreak start @user [2w] [reason]`"""
+        """Go on break. `!staffbreak start [@user] [2w] [reason]`
+
+        Mods can only put themselves on break; admins can pass a member.
+        """
+        member = await self.break_target(ctx, member)
+        if member is None:
+            return
         if await self.active_break(member.id) is not None:
             return await ctx.send(f"{member.mention} is already on break.")
 
@@ -378,9 +422,12 @@ class StaffQuota(commands.Cog):
         )
 
     @staffbreak.command(name="end")
-    @admin_only()
-    async def staffbreak_end(self, ctx, member: discord.Member):
-        """End a staff member's current break."""
+    @staff_only()
+    async def staffbreak_end(self, ctx, member: Optional[discord.Member] = None):
+        """End your break, or (admins) a member's. `!staffbreak end [@user]`"""
+        member = await self.break_target(ctx, member)
+        if member is None:
+            return
         row = await self.active_break(member.id)
         if row is None:
             return await ctx.send(f"{member.mention} is not on break.")
@@ -431,6 +478,82 @@ class StaffQuota(commands.Cog):
             color=self.bot.DEFAULT_EMBED_COLOR,
         )
         await ctx.send(embed=embed)
+
+    def strike_week(self, weeks_ago: int) -> tuple[datetime, datetime] | None:
+        """Bounds of the week `weeks_ago` weeks back (1 = last finished week)."""
+        max_weeks = MESSAGE_STATS_RETENTION_DAYS // 7 - 1
+        if not 0 <= weeks_ago <= max_weeks:
+            return None
+        start, end = current_week_bounds()
+        delta = timedelta(days=7 * weeks_ago)
+        return start - delta, end - delta
+
+    @staffstrikes.command(name="add", aliases=["give"])
+    @admin_only()
+    async def staffstrikes_add(self, ctx, member: discord.Member, weeks_ago: int = 1):
+        """Give a quota strike for a week. `!staffstrikes add @user [weeks_ago=1]`
+
+        Defaults to last week (the one the Sunday report just covered).
+        """
+        bounds = self.strike_week(weeks_ago)
+        if bounds is None:
+            max_weeks = MESSAGE_STATS_RETENTION_DAYS // 7 - 1
+            return await ctx.send(f"weeks_ago must be between 0 and {max_weeks}.")
+        start, end = bounds
+
+        count = (await self.message_counts([member.id], start, end)).get(member.id, 0)
+        inserted = await self.bot.db.fetchval(
+            "INSERT INTO staff_strikes (user_id, week_start, message_count) "
+            "VALUES ($1, $2, $3) ON CONFLICT (user_id, week_start) DO NOTHING "
+            "RETURNING id",
+            member.id,
+            start,
+            count,
+        )
+        if inserted is None:
+            return await ctx.send(
+                f"{member.mention} already has a strike for {fmt_week(start, end)}.",
+                allowed_mentions=discord.AllowedMentions.none(),
+            )
+
+        total = (await self.strike_counts([member.id])).get(member.id, 0)
+        msg = (
+            f"Gave {member.mention} a strike for {fmt_week(start, end)} "
+            f"({count} messages). They now have {total}/{STRIKE_LIMIT} strikes."
+        )
+        if total >= STRIKE_LIMIT:
+            msg += (
+                "\n**They've reached the strike limit — review for demotion.** "
+                "Use `!staffstrikes clear` after handling."
+            )
+        await ctx.send(msg, allowed_mentions=discord.AllowedMentions.none())
+
+    @staffstrikes.command(name="remove", aliases=["undo"])
+    @admin_only()
+    async def staffstrikes_remove(
+        self, ctx, member: discord.Member, weeks_ago: int = 1
+    ):
+        """Remove the strike for one week. `!staffstrikes remove @user [weeks_ago=1]`"""
+        bounds = self.strike_week(weeks_ago)
+        if bounds is None:
+            max_weeks = MESSAGE_STATS_RETENTION_DAYS // 7 - 1
+            return await ctx.send(f"weeks_ago must be between 0 and {max_weeks}.")
+        start, end = bounds
+
+        result = await self.bot.db.execute(
+            "DELETE FROM staff_strikes WHERE user_id = $1 AND week_start = $2",
+            member.id,
+            start,
+        )
+        if int(result.split()[-1]) == 0:
+            return await ctx.send(
+                f"{member.mention} has no strike for {fmt_week(start, end)}.",
+                allowed_mentions=discord.AllowedMentions.none(),
+            )
+        await ctx.send(
+            f"Removed {member.mention}'s strike for {fmt_week(start, end)}.",
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
 
     @staffstrikes.command(name="clear")
     @admin_only()

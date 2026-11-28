@@ -16,6 +16,19 @@ STAFF_STATS_BLOCKED_MSG = (
 )
 
 
+# Lives here (not staff_quota) because staff_quota imports from this module.
+STAFF_QUOTA_ENABLED_VAR = "staff-quota-enabled"
+
+
+def staff_quotas_enabled(bot: "LunaBot") -> bool:
+    return bot.vars.get(STAFF_QUOTA_ENABLED_VAR) == 1
+
+
+def _stats_locked_for_staff(bot: "LunaBot", member) -> bool:
+    """Staff can't opt out of message stats while quotas are enforced."""
+    return staff_quotas_enabled(bot) and _has_staff_role(bot, member)
+
+
 def _has_staff_role(bot: "LunaBot", member) -> bool:
     staff_role_id = bot.vars.get("staff-role-id")
     return any(r.id == staff_role_id for r in getattr(member, "roles", []))
@@ -110,7 +123,7 @@ class Privacy(commands.Cog):
     async def message_stats(self, ctx, enabled: bool):
         """Choose whether your future messages count toward bot statistics."""
         opt_out = not enabled
-        if opt_out and _has_staff_role(self.bot, ctx.author):
+        if opt_out and _stats_locked_for_staff(self.bot, ctx.author):
             await ctx.send(STAFF_STATS_BLOCKED_MSG, ephemeral=True)
             return
         await self.bot.db.execute(
@@ -134,7 +147,7 @@ class Privacy(commands.Cog):
     @privacy.command(name="clear")
     async def clear(self, ctx):
         """Delete your AFK reason and message statistics; stop future stats collection."""
-        if _has_staff_role(self.bot, ctx.author):
+        if _stats_locked_for_staff(self.bot, ctx.author):
             await ctx.send(STAFF_STATS_BLOCKED_MSG, ephemeral=True)
             return
         async with self.bot.db.acquire() as connection:
