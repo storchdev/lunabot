@@ -223,8 +223,8 @@ class DailyTasksView(View):
             else:
                 return text
 
-        branch_middle = self.bot.vars.get("branch-middle-emoji")
-        branch_final = self.bot.vars.get("branch-final-emoji")
+        branch_middle = self.bot.get_var_emoji("branch-middle")
+        branch_final = self.bot.get_var_emoji("branch-final")
 
         def progress_bar(task, last=False):
             if last:

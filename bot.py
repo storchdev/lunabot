@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from datetime import datetime, timedelta
 from pkgutil import iter_modules
 from typing import TYPE_CHECKING
@@ -26,6 +27,10 @@ if TYPE_CHECKING:
 
 # fallback codeblock width for users who haven't calibrated a device yet
 DEFAULT_DISPLAY_WIDTH = 60
+
+# returned by get_var_emoji when the var is missing or the emoji is unusable
+PLACEHOLDER_EMOJI = "\N{HYACINTH}"  # 🪻
+CUSTOM_EMOJI_RE = re.compile(r"<a?:\w+:(\d+)>")
 
 
 class LunaBot(commands.Bot):
@@ -307,6 +312,28 @@ class LunaBot(commands.Bot):
             return None
 
         return self.get_channel(int(self.vars[name]))
+
+    def get_var_emoji(self, name: str) -> str:
+        """Look up the `name-emoji` var.
+
+        Custom emojis are resolved through the cache so the result uses the
+        emoji's current name (matching `str(payload.emoji)` on reactions).
+        Falls back to `PLACEHOLDER_EMOJI` if the var is unset or points at a
+        custom emoji the bot can't use (e.g. from a server it isn't in).
+        """
+        value = self.vars.get(name + "-emoji")
+        if value is None or str(value).strip() == "":
+            return PLACEHOLDER_EMOJI
+
+        value = str(value).strip()
+        match = CUSTOM_EMOJI_RE.fullmatch(value)
+        if match is None:
+            return value  # unicode emoji
+
+        emoji = self.get_emoji(int(match.group(1)))
+        if emoji is None or not emoji.is_usable():
+            return PLACEHOLDER_EMOJI
+        return str(emoji)
 
     async def get_count(self, name: str, *, update=True):
         if update:

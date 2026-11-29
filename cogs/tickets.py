@@ -149,7 +149,7 @@ class TicketTypeMenu(View):
     def __init__(self, bot, owner):
         super().__init__(bot=bot, owner=owner)
 
-        emoji = bot.vars.get("purple-heart-emoji")
+        emoji = bot.get_var_emoji("purple-heart")
         for option in [
             "VIP Artist or Trusted Buyer",
             "Trusted Seller",

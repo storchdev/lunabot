@@ -106,7 +106,7 @@ class Economy(commands.Cog):
 
     def __init__(self, bot):
         self.bot: "LunaBot" = bot
-        self.lunara = self.bot.vars.get("lunara")
+        self.lunara = self.bot.get_var_emoji("lunara")
         self.msg_count = 0
         # self.drop_active = False
         self.low_drop = 1000
@@ -564,11 +564,11 @@ class Economy(commands.Cog):
 
         plines = []
 
-        arrow_r = self.bot.vars.get("arrow-r-emoji")
-        pink_heart = self.bot.vars.get("heart-point-pink-emoji")
-        lunara = self.bot.vars.get("lunara")
-        branch_middle = self.bot.vars.get("branch-middle-emoji")
-        branch_final = self.bot.vars.get("branch-final-emoji")
+        arrow_r = self.bot.get_var_emoji("arrow-r")
+        pink_heart = self.bot.get_var_emoji("heart-point-pink")
+        lunara = self.bot.get_var_emoji("lunara")
+        branch_middle = self.bot.get_var_emoji("branch-middle")
+        branch_final = self.bot.get_var_emoji("branch-final")
 
         arrow = pink_heart
 
@@ -956,7 +956,7 @@ class Economy(commands.Cog):
                         msg.channel, repls={"edited": False, "data": []}, jinja=True
                     )
 
-                    await self.drop_message.add_reaction(self.bot.vars.get("lunara"))
+                    await self.drop_message.add_reaction(self.bot.get_var_emoji("lunara"))
                     await asyncio.sleep(30)
                     await self.drop_message.delete()
                     self.drop_message = None
@@ -1023,7 +1023,7 @@ class Economy(commands.Cog):
             return
         if payload.message_id != self.drop_message.id:
             return
-        if str(payload.emoji) != self.bot.vars.get("lunara"):
+        if str(payload.emoji) != self.bot.get_var_emoji("lunara"):
             return
 
         if payload.member in self.picker_amounts:

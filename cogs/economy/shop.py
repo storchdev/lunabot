@@ -133,12 +133,12 @@ class ShopResultsPageSource(menus.ListPageSource):
     async def format_page(self, menu, entries: List[BaseItem]):
         embed = self.bot.get_embed("shop/results")
 
-        arrow = self.bot.vars.get("arrow-r-emoji")
-        purple_heart = self.bot.vars.get("heart-point-purple-emoji")
-        pink_heart = self.bot.vars.get("heart-point-pink-emoji")
-        lunara = self.bot.vars.get("lunara")
-        branch_middle = self.bot.vars.get("branch-middle-emoji")
-        branch_final = self.bot.vars.get("branch-final-emoji")
+        arrow = self.bot.get_var_emoji("arrow-r")
+        purple_heart = self.bot.get_var_emoji("heart-point-purple")
+        pink_heart = self.bot.get_var_emoji("heart-point-pink")
+        lunara = self.bot.get_var_emoji("lunara")
+        branch_middle = self.bot.get_var_emoji("branch-middle")
+        branch_final = self.bot.get_var_emoji("branch-final")
         divider = self.bot.vars.get("divider")
 
         if not entries:
@@ -201,9 +201,9 @@ class ShopResultsPages(View):
         #     self.stop_pages.row = 1
 
         self.go_to_previous_page.label = None
-        self.go_to_previous_page.emoji = self.ctx.bot.vars.get("arrow-l-emoji")
+        self.go_to_previous_page.emoji = self.ctx.bot.get_var_emoji("arrow-l")
         self.go_to_next_page.label = None
-        self.go_to_next_page.emoji = self.ctx.bot.vars.get("arrow-r-emoji")
+        self.go_to_next_page.emoji = self.ctx.bot.get_var_emoji("arrow-r")
 
         self.toggle_shop_mode.label = (
             "Regular Shop" if self.showing_booster else "Booster Shop"

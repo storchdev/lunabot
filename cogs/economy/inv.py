@@ -68,7 +68,7 @@ class InvMainPageSource(menus.ListPageSource):
 
     def format_page(self, menu, entries):
         embed = self.bot.get_embed("inv/main")
-        arrow = self.bot.vars.get("arrow-r-emoji")
+        arrow = self.bot.get_var_emoji("arrow-r")
 
         desc_lines = []
 
@@ -111,9 +111,9 @@ class InvMainPages(View):
         #     self.stop_pages.row = 1
 
         self.go_to_previous_page.label = None
-        self.go_to_previous_page.emoji = self.ctx.bot.vars.get("arrow-l-emoji")
+        self.go_to_previous_page.emoji = self.ctx.bot.get_var_emoji("arrow-l")
         self.go_to_next_page.label = None
-        self.go_to_next_page.emoji = self.ctx.bot.vars.get("arrow-r-emoji")
+        self.go_to_next_page.emoji = self.ctx.bot.get_var_emoji("arrow-r")
 
         # if self.source.is_paginating():
         self.add_item(self.go_to_previous_page)
@@ -280,12 +280,12 @@ class InvResultsPageSource(menus.ListPageSource):
 
     async def format_page(self, menu, entries):
         embed = self.bot.get_embed("inv/results")
-        arrow = self.bot.vars.get("arrow-r-emoji")
-        purple_heart = self.bot.vars.get("heart-point-purple-emoji")
-        pink_heart = self.bot.vars.get("heart-point-pink-emoji")
-        lunara = self.bot.vars.get("lunara")
-        branch_middle = self.bot.vars.get("branch-middle-emoji")
-        branch_final = self.bot.vars.get("branch-final-emoji")
+        arrow = self.bot.get_var_emoji("arrow-r")
+        purple_heart = self.bot.get_var_emoji("heart-point-purple")
+        pink_heart = self.bot.get_var_emoji("heart-point-pink")
+        lunara = self.bot.get_var_emoji("lunara")
+        branch_middle = self.bot.get_var_emoji("branch-middle")
+        branch_final = self.bot.get_var_emoji("branch-final")
 
         paragraphs = []
 
@@ -346,9 +346,9 @@ class InvResultsPages(View):
         #     self.stop_pages.row = 1
 
         self.go_to_previous_page.label = None
-        self.go_to_previous_page.emoji = self.ctx.bot.vars.get("arrow-l-emoji")
+        self.go_to_previous_page.emoji = self.ctx.bot.get_var_emoji("arrow-l")
         self.go_to_next_page.label = None
-        self.go_to_next_page.emoji = self.ctx.bot.vars.get("arrow-r-emoji")
+        self.go_to_next_page.emoji = self.ctx.bot.get_var_emoji("arrow-r")
 
         # if self.source.is_paginating():
         self.add_item(self.go_to_previous_page)

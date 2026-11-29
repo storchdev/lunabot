@@ -75,7 +75,7 @@ class Halloween(commands.Cog):
             channel, repls={"edited": False, "data": []}, jinja=True
         )
         try:
-            await self.drop_message.add_reaction(self.bot.vars.get("candy-emoji"))
+            await self.drop_message.add_reaction(self.bot.get_var_emoji("candy"))
             await asyncio.sleep(DROP_LIFETIME)
             await self.drop_message.delete()
         except discord.HTTPException:
@@ -115,7 +115,7 @@ class Halloween(commands.Cog):
             return
         if self.drop_message is None or payload.message_id != self.drop_message.id:
             return
-        if str(payload.emoji) != self.bot.vars.get("candy-emoji"):
+        if str(payload.emoji) != self.bot.get_var_emoji("candy"):
             return
         if payload.member is None or payload.member in self.picker_amounts:
             return

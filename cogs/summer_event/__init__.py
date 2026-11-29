@@ -951,8 +951,8 @@ class ActivityEvent(commands.Cog):
         values = []
         timethingys = []
 
-        pink_heart = self.bot.vars.get("heart-point-emoji")
-        purple_heart = self.bot.vars.get("heart-point-purple-emoji")
+        pink_heart = self.bot.get_var_emoji("heart-point")
+        purple_heart = self.bot.get_var_emoji("heart-point-purple")
 
         powerups = sorted(player.powerups, key=lambda p: p.end)
         exists = False
@@ -980,7 +980,7 @@ class ActivityEvent(commands.Cog):
             ctx,
             repls={
                 "data": zip(hearts, powerup_names, values, timethingys),
-                "branch": self.bot.vars.get("branch-final-emoji"),
+                "branch": self.bot.get_var_emoji("branch-final"),
                 "exists": exists,
                 "realmulti": real_multi,
                 "realcd": real_cd,

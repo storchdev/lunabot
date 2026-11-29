@@ -57,7 +57,7 @@ class Art(commands.Cog):
 
         if msg.channel.id in self.art_channel_ids:
             try:
-                await msg.add_reaction(self.bot.vars.get("art-hof-emote"))
+                await msg.add_reaction(self.bot.get_var_emoji("art-hof"))
                 await msg.add_reaction("<a:ML_sparkles:899826759313293432>")
                 await msg.add_reaction(
                     "<a:ML_lilac_heart_NF2U_DNS:1046191564055138365>"
@@ -91,7 +91,7 @@ class Art(commands.Cog):
 
         self.bot.log("passed channel id check", "art")
 
-        if str(payload.emoji) != self.bot.vars.get("art-hof-emote"):
+        if str(payload.emoji) != self.bot.get_var_emoji("art-hof"):
             return
 
         self.bot.log("passed emote check", "art")
@@ -177,7 +177,7 @@ class Art(commands.Cog):
         if payload.channel_id not in self.art_channel_ids:
             return
 
-        if str(payload.emoji) != self.bot.vars.get("art-hof-emote"):
+        if str(payload.emoji) != self.bot.get_var_emoji("art-hof"):
             return
 
         message = await self.bot.get_channel(payload.channel_id).fetch_message(
