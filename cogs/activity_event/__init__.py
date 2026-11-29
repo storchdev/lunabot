@@ -109,24 +109,45 @@ class ActivityEvent(commands.Cog):
             "poinsettia": "<:ML_Team_Poinsettia:1302156805639503892>",
         }
         self.nick_dict = {
+            718475543061987329: "Storch",
+            1136006166909026505: "Em",
+            875244546345271296: "Ace",
+            1097296822298476654: "Genesis",
+            1156993251451093002: "DragonSusie",
+            1173654189679841307: "Ceptional Dizzy",
+            928357360588709949: "Lily",
+            627095490324070400: "Ky",
             496225545529327616: "Luna",
             675058943596298340: "Molly",
-            653067767137697905: "Sora",
-            1360304699063931104: "Fae",
-            1136006166909026505: "Alessia",
-            1248963448235098154: "Illy",
-            571437143965302814: "Nex",
-            718475543061987329: "Storch",
-            713118404017651773: "Lux",
-            775100386196717589: "Kaiz",
-            1430154024505835592: "Mika",
-            835932200368209941: "Nala",
-            1341628639703334964: "Delulu",
-            278722648668766209: "Jace",
+            248224130221080577: "Wolfy",
+            1286402880059736085: "Rose",
+            904000473676255332: "Ottilia",
+            914720357263474698: "Shruthss",
+            1071000911331213342: "Fiery Mango",
+            977191693935849502: "August",
         }
+        # the first name listed on each team is its captain
         team_members_readable = {
-            "poinsettia": ["Luna", "Molly", "Sora", "Fae", "Alessia", "Illy", "Nex"],
-            "mistletoe": ["Storch", "Lux", "Kaiz", "Mika", "Nala", "Delulu", "Jace"],
+            "mistletoe": [
+                "Storch",
+                "Em",
+                "Ace",
+                "Genesis",
+                "DragonSusie",
+                "Ceptional Dizzy",
+                "Lily",
+                "Ky",
+            ],
+            "poinsettia": [
+                "Luna",
+                "Molly",
+                "Wolfy",
+                "Rose",
+                "Ottilia",
+                "Shruthss",
+                "Fiery Mango",
+                "August",
+            ],
         }
         self.team_members = {tname: [] for tname in team_members_readable.keys()}
         nick_dict_rev = {v: k for k, v in self.nick_dict.items()}
@@ -206,6 +227,12 @@ class ActivityEvent(commands.Cog):
                        num INTEGER DEFAULT 1,
                        claimed BOOLEAN DEFAULT FALSE,
                        UNIQUE (user_id, date_str, task)
+                   );
+
+                   CREATE TABLE IF NOT EXISTS event_dailies_bonuses (
+                       id SERIAL PRIMARY KEY,
+                       user_id BIGINT,
+                       date_str TEXT
                    );
                 """
         await self.bot.db.execute(query)

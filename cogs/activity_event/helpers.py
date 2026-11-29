@@ -14,6 +14,6 @@ def get_unique_day_string() -> str:
 
 
 def is_santas_sleigh() -> bool:
-    a = datetime(2025, 12, 22).astimezone(ZoneInfo(DEFAULT_TIMEZONE))
-    b = datetime(2025, 12, 27).astimezone(ZoneInfo(DEFAULT_TIMEZONE))
+    a = datetime(2026, 12, 22).astimezone(ZoneInfo(DEFAULT_TIMEZONE))
+    b = datetime(2026, 12, 27).astimezone(ZoneInfo(DEFAULT_TIMEZONE))
     return a < localnow() < b

@@ -49,7 +49,7 @@ def parse_raw(
     blocks = text.split("\n\n")
     for block in blocks:
         lines = block.split("\n")
-        question = lines[0][3:]
+        question = lines[0].split(". ", 1)[1]
         choices = lines[1:5]
         answer = choices[int(lines[5]) - 1]
         questions.append(TriviaQuestion(question, choices, answer))

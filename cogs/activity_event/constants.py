@@ -50,7 +50,7 @@ else:
     TEAM_MISTLETOE_CHANNEL_ID = 1444150685267660984
     TEAM_POINSETTIA_CHANNEL_ID = 1444151021294194720
 
-    START_TIME = datetime(2025, 12, 1, tzinfo=ZoneInfo("America/Chicago"))
+    START_TIME = datetime(2026, 11, 30, tzinfo=ZoneInfo("America/Chicago"))
 
     OPTION3_TIME = 30 * 60
     OPTION4_TIME = 20 * 60

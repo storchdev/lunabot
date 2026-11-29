@@ -14,7 +14,7 @@ from discord.ext.duck.errors import ErrorManager
 from parsedatetime import Calendar
 from prettytable import TableStyle
 
-from cogs.summer_event.constants import START_TIME
+from cogs.activity_event.constants import START_TIME
 from cogs.db import init_db
 from cogs.future_tasks import FutureTask
 from cogs.utils import InvalidURL, Layout, TablePages, View
@@ -157,10 +157,10 @@ class LunaBot(commands.Bot):
         if log_flags is not None:
             self.log_flags = json.loads(log_flags)
 
-        # if discord.utils.utcnow() < START_TIME:
-        #     self.loop.create_task(self.load_summer_event())
-        # else:
-        #     await self.load_extension("cogs.summer_event")
+        if discord.utils.utcnow() < START_TIME:
+            self.loop.create_task(self.load_activity_event())
+        else:
+            await self.load_extension("cogs.activity_event")
 
         logging.info("LunaBot is ready")
 

@@ -4,6 +4,7 @@ topics.json
 main.sqlite 
 *.sql
 !schema.sql
+!scripts/backup_event_tables.sql
 config.py
 embed_editor/
 __pycache__/
