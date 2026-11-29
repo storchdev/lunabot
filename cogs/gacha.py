@@ -30,7 +30,7 @@ BANNER_CARDS = {
     "leaves": "fall",
     "halloween": "halloween",
     "christmas": "christmas",
-    "octoberroles": "halloween",
+    "octoberroles": "winter",  # reused for winter roles (Dec); key kept for FKs
 }
 
 
