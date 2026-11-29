@@ -372,6 +372,7 @@ class Levels(commands.Cog):
     @commands.command()
     @commands.has_permissions(administrator=True)
     async def givexp(self, ctx, member: discord.Member, xp: int):
+        """Give XP to a member."""
         # self.xp_cache[member.id] += xp
         query = """INSERT INTO
                        xp (user_id, "total_xp")

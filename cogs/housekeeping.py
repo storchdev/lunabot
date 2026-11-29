@@ -272,6 +272,7 @@ class Housekeeping(commands.Cog):
     @commands.command(aliases=["ugsj"])
     @commands.is_owner()
     async def updateguildserverjoins(self, ctx):
+        """Record current members' join dates for all guild servers."""
         # n = 0
         # mainids = set(m.id for m in self.bot.get_guild(self.bot.GUILD_ID))
 
@@ -309,6 +310,7 @@ class Housekeeping(commands.Cog):
     # @commands.max_concurrency(1)
     @admin_only()
     async def kickguildmembers(self, ctx):
+        """Kick members of this guild server who aren't in the main server."""
         # DRY_RUN = True  # set to false in production
 
         if ctx.guild.id not in self.guild_server_ids:
@@ -412,6 +414,7 @@ class Housekeeping(commands.Cog):
     @commands.command(aliases=["gkp"])
     @admin_only()
     async def guildkickprogress(self, ctx):
+        """Show progress of a running kickguildmembers."""
         if self.kick_progress == 0:
             return await ctx.send("No kicking is happening now.")
 
@@ -420,6 +423,7 @@ class Housekeeping(commands.Cog):
     @commands.command(aliases=["grp"])
     @admin_only()
     async def guildroleprogress(self, ctx):
+        """Show progress of a running guild role update."""
         if self.role_progress == 0:
             return await ctx.send("No roleing is happening now.")
 

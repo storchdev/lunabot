@@ -120,6 +120,7 @@ class BumpRemind(commands.Cog):
     )
     @staff_only()
     async def reset_bump(self, ctx: "LunaCtx", *, time: str | None = None):
+        """Reset the bump status to ready, or set when the next bump is available."""
         channel = self.bot.get_var_channel("bump-status")
 
         if time is None:

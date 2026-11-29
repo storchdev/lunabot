@@ -135,6 +135,7 @@ class Prune(commands.Cog):
 
     @commands.hybrid_group(name="prune", invoke_without_command=True)
     async def prune(self, ctx, n: int):
+        """Kick the N oldest unverified, offline members."""
         to_prune = self.to_prune_from_n(ctx.guild, n)
         latest_dt = to_prune[-1].joined_at
 
@@ -142,6 +143,7 @@ class Prune(commands.Cog):
 
     @prune.command()
     async def to(self, ctx, n: int):
+        """Kick unverified, offline members until the server has N members."""
         n = len(ctx.guild.members) - n
         to_prune = self.to_prune_from_n(ctx.guild, n)
         latest_dt = to_prune[-1].joined_at
@@ -150,6 +152,7 @@ class Prune(commands.Cog):
 
     @prune.command()
     async def before(self, ctx, *, datestr: str):
+        """Kick unverified, offline members who joined before a date."""
         latest_dt = await ctx.parse_dt(datestr)
         if latest_dt is None:
             return await ctx.send("bad date")
@@ -159,6 +162,7 @@ class Prune(commands.Cog):
 
     @prune.command(aliases=["p"])
     async def progress(self, ctx):
+        """Show progress of a running prune."""
         if self.prune_progress == 0:
             return await ctx.send("no prune happening")
 
@@ -167,6 +171,7 @@ class Prune(commands.Cog):
 
     @prune.command()
     async def cancel(self, ctx):
+        """Cancel a running prune."""
         if not self.prune_task.done():
             self.prune_task.cancel()
             await ctx.send("Cancelled.")

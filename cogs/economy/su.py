@@ -17,12 +17,14 @@ class EconomySu(commands.Cog):
 
     @commands.command()
     async def droptables(self, ctx, *tables):
+        """Drop the given database tables."""
         query = f"DROP TABLE {','.join(tables)}"
         result = await self.bot.db.execute(query)
         await ctx.send(result)
 
     @commands.command()
     async def insertitems(self, ctx):
+        """Insert the default set of shop items into the database."""
         data = [
             (
                 "<@&983832932743512166>",

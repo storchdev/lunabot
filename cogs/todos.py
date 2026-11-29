@@ -348,10 +348,12 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @commands.group(name="todo", aliases=["todos"], invoke_without_command=True)
     async def todo_group(self, ctx):
+        """Manage the to-do list."""
         await ctx.send_help(ctx.command)
 
     @todo_group.command(name="add", aliases=["create"])
     async def add_todo_command(self, ctx, *, name: str):
+        """Add a to-do."""
         name = name.lower()
 
         current_todo_count = await self.bot.db.fetchval(
@@ -372,6 +374,7 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @todo_group.command(name="remove", aliases=["delete"])
     async def remove_todo_command(self, ctx, *, name: str):
+        """Remove a to-do."""
         name = name.lower()
         todo = await self.find_todo(name, completed=False)
         if todo is None:
@@ -394,6 +397,7 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @todo_group.command(name="list", aliases=["show"])
     async def list_todos_command(self, ctx):
+        """List to-dos by priority."""
         todos = await self.bot.db.fetch("SELECT * FROM todos ORDER BY priority")
         if len(todos) == 0:
             return await ctx.send("No todos found.")
@@ -405,6 +409,7 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @todo_group.command(name="complete", aliases=["finish"])
     async def complete_todo_command(self, ctx, *, name: str):
+        """Mark a to-do as done."""
         name = name.lower()
 
         todo = await self.find_todo(name, completed=False)
@@ -434,6 +439,7 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @todo_group.command(name="uncomplete", aliases=["unfinish"])
     async def uncomplete_todo_command(self, ctx, *, name: str):
+        """Mark a finished to-do as not done."""
         name = name.lower()
 
         todo = await self.find_todo(name, completed=True)
@@ -459,6 +465,7 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @todo_group.command(name="edit")
     async def edit_todo_command(self, ctx, *, name: str):
+        """Edit a to-do."""
         name = name.lower()
         todo = await self.find_todo(name, completed=False)
         if todo is None:
@@ -475,6 +482,7 @@ class TodoCog(commands.Cog, name="Todos"):
 
     @todo_group.command(name="swap")
     async def swap_todos_command(self, ctx, todo1: str, todo2: str):
+        """Swap the priorities of two to-dos."""
         todo1 = todo1.lower()
         todo2 = todo2.lower()
 

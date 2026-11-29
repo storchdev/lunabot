@@ -502,14 +502,17 @@ class RaidProtection(commands.Cog, name="Raid Protection"):
 
     @commands.group(name="raidprotection", aliases=["rp"], invoke_without_command=True)
     async def raidprotection(self, ctx):
+        """Show raid protection status."""
         await ctx.send(embed=self._status_embed())
 
     @raidprotection.command(name="status")
     async def raidprotection_status(self, ctx):
+        """Show raid protection status."""
         await ctx.send(embed=self._status_embed())
 
     @raidprotection.command(name="pause", aliases=["disable"])
     async def raidprotection_pause(self, ctx, *, duration: TimeConverter):
+        """Pause raid protection for a while (max 1 hour)."""
         if duration is None:
             return
         if duration <= 0:
@@ -542,6 +545,7 @@ class RaidProtection(commands.Cog, name="Raid Protection"):
 
     @raidprotection.command(name="resume", aliases=["enable"])
     async def raidprotection_resume(self, ctx):
+        """Re-enable raid protection early."""
         if self._is_active():
             return await ctx.send("Raid protection is already active.")
 

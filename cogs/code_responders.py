@@ -361,10 +361,12 @@ class CodeResponders(commands.Cog):
 
     @commands.group(aliases=["coderesponder"], invoke_without_command=True)
     async def cr(self, ctx):
+        """Manage coderesponders (Python code that runs on message triggers)."""
         await ctx.send_help(ctx.command)
 
     @cr.command(aliases=["create"])
     async def add(self, ctx, name, *, flags: AddCrFlags):
+        """Create a coderesponder with a trigger, detection type and optional cooldown."""
         name = name.lower()
         if name in self.lookup:
             await ctx.send("A coderesponder with this name already exists.")
@@ -498,6 +500,7 @@ class CodeResponders(commands.Cog):
 
     @cr.command()
     async def getcode(self, ctx, *, name: str):
+        """Show the code of a coderesponder."""
         name = name.lower()
         if name not in self.lookup:
             return await ctx.send("cr doesnt exist")
@@ -508,6 +511,7 @@ class CodeResponders(commands.Cog):
 
     @cr.command(aliases=["delete"])
     async def remove(self, ctx, *, name):
+        """Delete a coderesponder."""
         name = name.lower()
 
         if name not in self.lookup:

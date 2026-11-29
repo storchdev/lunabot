@@ -46,6 +46,7 @@ class Staff(commands.Cog):
 
     @commands.command()
     async def userlookup(self, ctx, limit: Optional[int] = 5, *, query: str):
+        """Search members by name, nickname or display name."""
         t1 = time.perf_counter()
         search_terms = {}
 
@@ -108,6 +109,7 @@ class Staff(commands.Cog):
 
     @commands.command()
     async def rolelookup(self, ctx, limit: Optional[int] = 5, *, query: str):
+        """Search roles by name."""
         t1 = time.perf_counter()
         search_terms = {}
 
@@ -166,6 +168,7 @@ class Staff(commands.Cog):
 
     @commands.command()
     async def mod(self, ctx, *, user: discord.Member):
+        """Give a member the mod role (Miku only)."""
         # hardcoded ids
         if ctx.author.id != 426110953021505549:
             return await ctx.send("you are not miku")
@@ -179,6 +182,7 @@ class Staff(commands.Cog):
 
     @commands.command()
     async def admin(self, ctx, *, user: discord.Member):
+        """Give a member the admin role (Luna and Molly only)."""
         # hardcoded ids
         if ctx.author.id not in (496225545529327616, 675058943596298340):
             return await ctx.send("you are not luna or molly")
@@ -208,6 +212,7 @@ class Staff(commands.Cog):
 
     @commands.command()
     async def purge(self, ctx, arg1, *, arg2=None):
+        """Delete recent messages, optionally only from one member."""
         if arg2 is None:
             # normal purge
             if not arg1.isdigit():
@@ -278,6 +283,7 @@ class Staff(commands.Cog):
 
     @commands.command()
     async def savechat(self, ctx, message1: str, message2: str):
+        """Save the messages between two message links to a file."""
         try:
             m1 = await self.bot.fetch_message_from_url(message1)
             m2 = await self.bot.fetch_message_from_url(message2)
@@ -368,6 +374,7 @@ class Staff(commands.Cog):
     @commands.command()
     @is_art_manager()
     async def vip(self, ctx, *, member: discord.Member):
+        """Give a member the VIP Artist role."""
         VIP_ROLE_ID = 1192676146911916092
         await member.add_roles(discord.Object(VIP_ROLE_ID))
         layout = self.bot.get_layout(".vip")
@@ -377,6 +384,7 @@ class Staff(commands.Cog):
     @commands.command()
     @is_art_manager()
     async def buyer(self, ctx, *, member: discord.Member):
+        """Give a member the Trusted Buyer role."""
         BUYER_ROLE_ID = 1197373980416430090
         await member.add_roles(discord.Object(BUYER_ROLE_ID))
         layout = self.bot.get_layout(".buyer")
@@ -386,6 +394,7 @@ class Staff(commands.Cog):
     @commands.command()
     @is_art_manager()
     async def seller(self, ctx, *, member: discord.Member):
+        """Give a member the Trusted Seller role."""
         SELLER_ROLE_ID = 1197374014025371808
         await member.add_roles(discord.Object(SELLER_ROLE_ID))
         layout = self.bot.get_layout(".seller")
@@ -394,6 +403,7 @@ class Staff(commands.Cog):
 
     @commands.command(name="link-custom-role")
     async def link_custom_role(self, ctx, member: discord.Member, role: discord.Role):
+        """Link a custom role to a member."""
 
         custom_roles = json.loads(self.bot.vars.get("custom-roles"))
         custom_roles[str(member.id)] = role.id

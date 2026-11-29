@@ -146,6 +146,7 @@ class Misc(commands.Cog):
 
     @commands.command()
     async def ratio(self, ctx):
+        """Show what percent of members are online."""
         total = len(ctx.guild.members)
         online = len(
             [m for m in ctx.guild.members if m.status is not discord.Status.offline]
@@ -159,6 +160,7 @@ class Misc(commands.Cog):
 
     @commands.command()
     async def serverbanner(self, ctx, *, member: discord.Member = None):
+        """Show a member's server banner, or their profile banner if they have none."""
         if member is None:
             member = ctx.author
 
@@ -173,11 +175,13 @@ class Misc(commands.Cog):
 
     @commands.command()
     async def positivity(self, ctx):
+        """Get a random positivity post."""
         await ctx.send(random.choice(pinboard.links))
 
     @commands.command()
     @commands.is_owner()
     async def cv2test(self, ctx):
+        """Send a test Components V2 message."""
         class Components(discord.ui.LayoutView):
             container1 = discord.ui.Container(
                 discord.ui.Section(

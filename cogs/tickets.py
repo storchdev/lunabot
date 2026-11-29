@@ -271,6 +271,7 @@ class TicketCog(commands.Cog, name="Tickets v2", description="thread tickets"):
     async def sendticketembed(
         self, ctx, channel: discord.TextChannel, *, embed_name: str
     ):
+        """Send a ticket panel embed with an open-ticket button to a channel."""
         embed_name = embed_name.lower()
         if embed_name not in self.bot.embeds:
             await ctx.send(f"Embed `{embed_name}` not found!")
@@ -287,6 +288,7 @@ class TicketCog(commands.Cog, name="Tickets v2", description="thread tickets"):
     @commands.command()
     @staff_only()
     async def close(self, ctx: commands.Context, *, reason: str):
+        """Close this ticket thread with a reason."""
         query = "SELECT * FROM active_tickets WHERE channel_id = $1"
         row = await self.bot.db.fetchrow(query, ctx.channel.id)
         if row is None:
@@ -319,6 +321,7 @@ class TicketCog(commands.Cog, name="Tickets v2", description="thread tickets"):
     @commands.command()
     @staff_only()
     async def extend(self, ctx: "LunaCtx", *, time: str):
+        """Extend this ticket's auto-close time."""
         query = "SELECT * FROM active_tickets WHERE channel_id = $1"
         row = await self.bot.db.fetchrow(query, ctx.channel.id)
         if row is None:

@@ -75,6 +75,7 @@ class StickyMessages(commands.Cog):
 
     @commands.command()
     async def addsm(self, ctx, *, channel: discord.TextChannel):
+        """Add a sticky message to a channel."""
         # ask for the text and then embed name
 
         if channel.id in self.sticky_messages:
@@ -101,6 +102,7 @@ class StickyMessages(commands.Cog):
 
     @commands.command()
     async def removesm(self, ctx, *, channel: discord.TextChannel):
+        """Remove a channel's sticky message."""
         if channel.id not in self.sticky_messages:
             await ctx.send("That channel does not have a sticky message.")
             return
@@ -115,6 +117,7 @@ class StickyMessages(commands.Cog):
 
     @commands.command()
     async def listsm(self, ctx):
+        """List channels with sticky messages."""
         entries = []
         for sm in self.sticky_messages.values():
             entries.append(f"{sm.channel.mention}")

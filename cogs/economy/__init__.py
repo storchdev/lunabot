@@ -555,6 +555,7 @@ class Economy(commands.Cog):
     @commands.hybrid_command()
     @app_commands.describe(item="The item you want to view")
     async def iteminfo(self, ctx, *, item):
+        """View an item's details, price and requirements."""
         item_str = item.lower()
         item = await self.get_item_or_send_suggestions(ctx, item_str)
         if item is None:
@@ -1061,6 +1062,7 @@ class Economy(commands.Cog):
     @commands.command()
     @commands.is_owner()
     async def addcategory(self, ctx, name: str, display_name: str, description: str):
+        """Add a new shop item category."""
         query = """INSERT INTO
                        item_categories (name, display_name, description)
                    VALUES
@@ -1073,6 +1075,7 @@ class Economy(commands.Cog):
     @commands.command()
     @commands.is_owner()
     async def additem(self, ctx, *, flags: AddItemFlags):
+        """Add a new item to the shop."""
         if flags.category not in self.categories:
             await ctx.send("Invalid category provided.")
             return

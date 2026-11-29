@@ -850,6 +850,7 @@ class ActivityEvent(commands.Cog):
     @commands.command()
     @commands.check(is_on_break)
     async def redeem(self, ctx):
+        """Spend a team redeem to pick one of three powerups (captains only)."""
         for team in self.teams.values():
             if ctx.author == team.captain.member:
                 break
@@ -881,6 +882,7 @@ class ActivityEvent(commands.Cog):
     @commands.command()
     @commands.check(is_on_break)
     async def usepowerup(self, ctx):
+        """Use one of your team's saved powerups (captains only)."""
         for team in self.teams.values():
             if ctx.author == team.captain.member:
                 break
@@ -940,6 +942,7 @@ class ActivityEvent(commands.Cog):
 
     @commands.command(aliases=["tpts", "tpoints", "teampts"])
     async def teampoints(self, ctx):
+        """Show each team's total points."""
         embed = discord.Embed(title="Points for each team", color=0xCAB7FF)
         for team in self.teams:
             embed.add_field(
@@ -949,6 +952,7 @@ class ActivityEvent(commands.Cog):
 
     @commands.command(aliases=["pts", "teamlb", "allpoints", "pointslb"])
     async def points(self, ctx):
+        """Show your team's points leaderboard."""
         ok = False
         for team in self.teams.values():
             for player in team.players:
@@ -967,6 +971,7 @@ class ActivityEvent(commands.Cog):
     @commands.command(aliases=["effects", "pwups", "pwu", "pw"])
     @commands.check(is_on_break)
     async def powerups(self, ctx, *, member: discord.Member = None):
+        """Show the active powerups and effects on you or another player."""
         if member is None:
             member = ctx.author
 
@@ -1021,6 +1026,7 @@ class ActivityEvent(commands.Cog):
     @commands.command(aliases=["dailys"])
     @commands.check(is_on_break)
     async def dailies(self, ctx):
+        """View your daily tasks."""
         if ctx.author.id not in self.players:
             return
 
@@ -1029,6 +1035,7 @@ class ActivityEvent(commands.Cog):
 
     @commands.command(aliases=["tstats"])
     async def teamstats(self, ctx, *, flags: TeamStatsFlags):
+        """Graph team stats over a time range."""
         tz = await ctx.fetch_timezone()
 
         start = START_TIME if flags.start is None else await ctx.parse_dt(flags.start)
@@ -1183,6 +1190,7 @@ class ActivityEvent(commands.Cog):
     @commands.command()
     @commands.is_owner()
     async def announce(self, ctx, *, message):
+        """Send an announcement to every team channel."""
         for team in self.teams.values():
             this_message = f"{team.captain.member.mention}\n\n{message}\n\n-storch\n-# this message is sent to both team channels and will only ping the captain"
             await team.channel.send(this_message)
@@ -1190,6 +1198,7 @@ class ActivityEvent(commands.Cog):
 
     @commands.command()
     async def teamping(self, ctx):
+        """Ping your team's role."""
         for team, ids in self.team_members.items():
             if ctx.author.id in ids:
                 break
@@ -1206,6 +1215,7 @@ class ActivityEvent(commands.Cog):
     @commands.command()
     @commands.is_owner()
     async def startcountdown(self, ctx, dryrun: bool):
+        """At midnight, post final team totals and end the event (dryrun: one team, now)."""
         if not dryrun:
             await ctx.send("waiting...")
             dt = next_day()

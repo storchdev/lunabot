@@ -476,10 +476,12 @@ class InfoSections(commands.Cog):
 
     @commands.group(name="info", invoke_without_command=True)
     async def info_group(self, ctx):
+        """Manage button-driven info sections."""
         await ctx.send_help(ctx.command)
 
     @info_group.command(name="create")
     async def info_create(self, ctx, name: str):
+        """Create an info section."""
         name = name.lower()
         if name in self.sections:
             await ctx.send("There is already an info section with that name.")
@@ -502,6 +504,7 @@ class InfoSections(commands.Cog):
 
     @info_group.command(name="delete")
     async def info_delete(self, ctx, name: str):
+        """Delete an info section."""
         name = name.lower()
         if name not in self.sections:
             await ctx.send("There is no info section with that name.")
@@ -513,6 +516,7 @@ class InfoSections(commands.Cog):
 
     @info_group.command(name="list")
     async def info_list(self, ctx):
+        """List all info sections."""
         names = sorted(self.sections.keys())
         if len(names) == 0:
             await ctx.send("No info sections found.")
@@ -523,6 +527,7 @@ class InfoSections(commands.Cog):
 
     @info_group.command(name="show")
     async def info_show(self, ctx, name: str):
+        """Show an info section's layouts and buttons."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")
@@ -532,6 +537,7 @@ class InfoSections(commands.Cog):
 
     @info_group.command(name="send")
     async def info_send(self, ctx, channel: discord.TextChannel, name: str):
+        """Send an info section to a channel."""
         try:
             await self.send_info_section(channel, name)
         except ValueError as e:
@@ -542,6 +548,7 @@ class InfoSections(commands.Cog):
 
     @info_group.group(name="layout", invoke_without_command=True)
     async def info_layout_group(self, ctx):
+        """Manage the layouts in an info section."""
         await ctx.send_help(ctx.command)
 
     @info_layout_group.command(name="add")
@@ -552,6 +559,7 @@ class InfoSections(commands.Cog):
         layout: str,
         index: Optional[int] = None,
     ):
+        """Add a layout to an info section, optionally at a position."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")
@@ -582,6 +590,7 @@ class InfoSections(commands.Cog):
 
     @info_layout_group.command(name="remove")
     async def info_layout_remove(self, ctx, name: str, layout_or_index: str):
+        """Remove a layout from an info section by name or index."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")
@@ -605,6 +614,7 @@ class InfoSections(commands.Cog):
 
     @info_layout_group.command(name="move")
     async def info_layout_move(self, ctx, name: str, from_index: int, to_index: int):
+        """Move a layout to a different position in an info section."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")
@@ -636,6 +646,7 @@ class InfoSections(commands.Cog):
 
     @info_group.group(name="button", invoke_without_command=True)
     async def info_button_group(self, ctx):
+        """Manage the buttons on an info section's layouts."""
         await ctx.send_help(ctx.command)
 
     @info_button_group.command(name="add")
@@ -648,6 +659,7 @@ class InfoSections(commands.Cog):
         target_layout: str,
         index: Optional[int] = None,
     ):
+        """Add a button to a layout that opens another layout."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")
@@ -703,6 +715,7 @@ class InfoSections(commands.Cog):
         layout_or_index: str,
         button_index: int,
     ):
+        """Remove a button from a layout in an info section."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")
@@ -737,6 +750,7 @@ class InfoSections(commands.Cog):
         from_index: int,
         to_index: int,
     ):
+        """Move a button to a different position on a layout."""
         section = self._get_section(name)
         if section is None:
             await ctx.send("There is no info section with that name.")

@@ -42,6 +42,7 @@ class Birthdays(commands.Cog, description="Set your birthday, see other birthday
     @commands.command()
     @commands.is_owner()
     async def send_bdays_test(self, ctx):
+        """Send today's birthday message in this channel to test it."""
         old_channel_id = self.bot.vars.get("bday-channel-id")
         self.bot.vars["bday-channel-id"] = ctx.channel.id
         await self.send_bdays()

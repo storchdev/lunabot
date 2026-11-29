@@ -75,10 +75,12 @@ class ExclusiveRoles(commands.Cog):
         invoke_without_command=True,
     )
     async def er(self, ctx: commands.Context):
+        """Manage exclusive role groups (members can only have one role per group)."""
         await ctx.send_help(ctx.command)
 
     @er.command(name="list", aliases=["all"])
     async def er_list(self, ctx):
+        """List this server's exclusive role groups."""
         if ctx.guild.id not in self.groups:
             return await ctx.send("this server has no exclusive role groups")
 
@@ -90,6 +92,7 @@ class ExclusiveRoles(commands.Cog):
 
     @er.command(name="view")
     async def er_view(self, ctx, *, name: str):
+        """View the roles in an exclusive role group."""
         name = name.lower()
 
         if name not in self.groups[ctx.guild.id]:
@@ -112,6 +115,7 @@ class ExclusiveRoles(commands.Cog):
 
     @er.command(name="add", aliases=["create"])
     async def er_add(self, ctx, *, name: str):
+        """Create an exclusive role group."""
         name = name.lower()
 
         if name in self.groups[ctx.guild.id]:
@@ -150,6 +154,7 @@ class ExclusiveRoles(commands.Cog):
 
     @er.command(name="remove", aliases=["delete"])
     async def er_remove(self, ctx, *, name: str):
+        """Delete an exclusive role group."""
         name = name.lower()
 
         if name not in self.groups[ctx.guild.id]:
@@ -173,6 +178,7 @@ class ExclusiveRoles(commands.Cog):
 
     @er.command(name="edit", aliases=["update"])
     async def er_edit(self, ctx, *, name: str):
+        """Change the roles in an exclusive role group."""
         name = name.lower()
 
         if name not in self.groups[ctx.guild.id]:
@@ -223,6 +229,7 @@ class ExclusiveRoles(commands.Cog):
 
     @er.command(name="cleanserver")
     async def er_scanserver(self, ctx):
+        """Remove extra roles from members who have more than one role in a group."""
         num_roles = 0
         num_members = 0
         self.total_members = len(ctx.guild.members)
@@ -241,6 +248,7 @@ class ExclusiveRoles(commands.Cog):
 
     @er.command(name="cleanserverprogress", aliases=["csp"])
     async def er_csp(self, ctx):
+        """Show progress of a running cleanserver."""
         if self.clean_progress == 0:
             return await ctx.send("no cleaning happening right now")
 

@@ -74,6 +74,7 @@ class Events(
 
     @commands.command()
     async def boosttest(self, ctx):
+        """Toggle the booster role on yourself to test boost messages."""
         booster_role = ctx.guild.get_role(self.bot.vars.get("booster-role-id"))
         if booster_role not in ctx.author.roles:
             await ctx.author.add_roles(booster_role)

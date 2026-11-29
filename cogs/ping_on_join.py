@@ -46,6 +46,7 @@ class PingOnJoin(commands.Cog):
     @commands.hybrid_command()
     @app_commands.default_permissions()
     async def editpoj(self, ctx):
+        """Choose which channels ping new members when they join."""
         view = ChannelSelectView()
         await ctx.send(
             "Select channels to ping on join. This will override any previous setting.",

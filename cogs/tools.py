@@ -203,6 +203,7 @@ class Tools(commands.Cog, description="storchs tools"):
         *,
         query: str,
     ):
+        """Run a SQL query. SELECT results can be formatted as md, csv or txt."""
         if not query.lower().startswith("select"):
             try:
                 await self.bot.db.execute(query)
@@ -259,6 +260,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def buildembed(self, ctx):
+        """Build an embed with the embed editor."""
         view = EmbedEditor(self.bot, ctx.author, timeout=None)
         view.message = await ctx.send(
             "Please hit the **Submit** button when you're ready!", view=view
@@ -301,6 +303,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def rm(self, ctx, *modules):
+        """Reload Python modules (e.g. utils) without restarting."""
         info = []
         for mname in modules:
             await self.reload_module(mname, info)
@@ -308,6 +311,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def grabembed(self, ctx, url):
+        """Get the JSON of the first embed in a message link."""
         tokens = url.split("/")
         channel_id = int(tokens[5])
         message_id = int(tokens[6])
@@ -323,6 +327,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def grabbuttonemoji(self, ctx, url):
+        """Get the emoji of the first button in a message link."""
         tokens = url.split("/")
         channel_id = int(tokens[5])
         message_id = int(tokens[6])
@@ -333,6 +338,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command(aliases=["delmessage", "delmsg", "delmessages"])
     async def delmsgs(self, ctx, urls):
+        """Delete messages by link (space-separated)."""
         for url in urls.split():
             tokens = url.split("/")
             channel_id = int(tokens[-2])
@@ -346,6 +352,7 @@ class Tools(commands.Cog, description="storchs tools"):
     async def setrolecolor(
         self, ctx, role: discord.Role, hex1: str, hex2: str | None = None
     ):
+        """Set a role's color, or a gradient with two hex codes."""
         v1 = None
         v2 = None
         try:
@@ -376,6 +383,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def setroleicon(self, ctx, role: discord.Role, url_or_emoji: str):
+        """Set a role's icon from an emoji or image URL."""
         kind = None
         try:
             ec = commands.EmojiConverter()
@@ -398,6 +406,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def addsticker(self, ctx, *, flags: StickerFlags):
+        """Add a sticker to the server from an image URL."""
         async with aiohttp.ClientSession() as session:
             async with session.get(flags.url) as resp:
                 if resp.status != 200:
@@ -416,6 +425,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def grabtimestamp(self, ctx, obj: Union[discord.Message]):
+        """Get a message's creation time as a Unix timestamp."""
         await ctx.send(obj.created_at.timestamp())
 
     @commands.command()
@@ -425,6 +435,7 @@ class Tools(commands.Cog, description="storchs tools"):
         guilds: commands.Greedy[discord.Object],
         spec: Optional[Literal["~", "*", "^"]] = None,
     ) -> None:
+        """Sync slash commands globally or to this server (~ local, * copy global, ^ clear)."""
         if not guilds:
             if spec == "~":
                 synced = await ctx.bot.tree.sync(guild=ctx.guild)
@@ -456,6 +467,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def timethingy(self, ctx, *, datestr=None):
+        """Show a date in every Discord timestamp format."""
         if datestr is None:
             dt = discord.utils.utcnow()
         else:
@@ -472,12 +484,14 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def cleanroles(self, ctx):
+        """Find and delete unused roles."""
         roles = ctx.guild.roles
         view = CleanRoleView(ctx, roles)
         view.message = await ctx.send(embed=view.get_embed(), view=view)
 
     @commands.command()
     async def searchroles(self, ctx, limit: Optional[int] = 25, *, query: str):
+        """Search roles by name."""
         names = {}
         for role in ctx.guild.roles:
             names.setdefault(role.name, []).append(role)
@@ -503,6 +517,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command(aliases=["searchcommands"])
     async def searchcmds(self, ctx, limit: Optional[int] = 25, *, query: str):
+        """Search commands you can use by name."""
         cmds: dict[str, commands.Command] = {}
         for command in self.bot.walk_commands():
             if command.hidden:
@@ -534,6 +549,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def addlf(self, ctx, *, flag: str):
+        """Enable a log flag."""
         if flag in self.bot.log_flags:
             return await ctx.send("flag already enabled")
 
@@ -547,6 +563,7 @@ class Tools(commands.Cog, description="storchs tools"):
 
     @commands.command()
     async def removelf(self, ctx, *, flag: str):
+        """Disable a log flag."""
         if flag not in self.bot.log_flags:
             return await ctx.send("flag not already enabled")
 
@@ -621,6 +638,7 @@ class Tools(commands.Cog, description="storchs tools"):
     @commands.command()
     @commands.is_owner()
     async def aedropall(self, ctx):
+        """Drop all activity event database tables (asks for confirmation)."""
         tmp = await ctx.send(
             "Are you SURE you want to drop all database tables for ae stuff?"
         )

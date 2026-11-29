@@ -130,6 +130,7 @@ class AutoResponderCog(
     @commands.hybrid_group(name="autoresponder", aliases=["ar"])
     @app_commands.default_permissions()
     async def autoresponder(self, ctx):
+        """Manage autoresponders. Shows all autoresponder subcommands."""
         embed = discord.Embed(
             title="Autoresponder commands", color=self.bot.DEFAULT_EMBED_COLOR
         )

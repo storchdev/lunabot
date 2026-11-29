@@ -107,6 +107,7 @@ class Embeds(commands.Cog, description="Create, save, and edit your own embeds."
 
     @embed.command()
     async def fromluna(self, ctx, name, *, text):
+        """Create an embed from text: the first line is the title, the rest is the description."""
         name = name.lower()
         if name in self.bot.embeds:
             await ctx.send("There is already an embed with that name!", ephemeral=True)
@@ -224,6 +225,7 @@ class Embeds(commands.Cog, description="Create, save, and edit your own embeds."
     @embed.command()
     @app_commands.default_permissions()
     async def edit(self, ctx, *, name):
+        """Edit a saved embed."""
         name = name.lower()
         if name not in self.bot.embeds:
             await ctx.send("There is no embed with that name.", ephemeral=True)
@@ -246,6 +248,7 @@ class Embeds(commands.Cog, description="Create, save, and edit your own embeds."
     @embed.command(aliases=["remove"])
     @app_commands.default_permissions()
     async def delete(self, ctx, *, name):
+        """Delete a saved embed."""
         name = name.lower()
         if name not in self.bot.embeds:
             await ctx.send("There is no embed with that name.", ephemeral=True)
@@ -258,6 +261,7 @@ class Embeds(commands.Cog, description="Create, save, and edit your own embeds."
     @embed.command(aliases=["view"])
     @app_commands.default_permissions()
     async def show(self, ctx, *, name):
+        """Preview a saved embed."""
         name = name.lower()
         if name not in self.bot.embeds:
             await ctx.send("There is no embed with that name.", ephemeral=True)
@@ -268,6 +272,7 @@ class Embeds(commands.Cog, description="Create, save, and edit your own embeds."
     @embed.command(name="list")
     @app_commands.default_permissions()
     async def _list(self, ctx):
+        """List all saved embeds."""
         entries = list(self.bot.embeds.keys())
         if len(entries) == 0:
             await ctx.send("No embeds found.", ephemeral=True)
@@ -280,6 +285,7 @@ class Embeds(commands.Cog, description="Create, save, and edit your own embeds."
     @embed.command(name="search")
     @app_commands.default_permissions()
     async def _search(self, ctx, limit: Optional[int] = 25, *, query: str):
+        """Search saved embeds by name."""
         names = list(self.bot.embeds.keys())
         if not names:
             await ctx.send("No embeds found.", ephemeral=True)

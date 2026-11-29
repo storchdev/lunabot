@@ -99,6 +99,7 @@ class Automessages(commands.Cog):
     async def automessage_add(
         self, ctx, name: str, channel: discord.TextChannel, time: TimeConverter
     ):
+        """Create a message that posts in a channel on a repeating interval."""
         if time is None:
             return
 
@@ -141,6 +142,7 @@ class Automessages(commands.Cog):
     @app_commands.default_permissions()
     @app_commands.describe(name="the name for the automessage")
     async def automessage_remove(self, ctx, *, name: str):
+        """Delete an automessage and stop it from posting."""
         name = name.lower()
         query = "SELECT id FROM auto_messages WHERE name = $1"
         val = await self.bot.db.fetchval(query, name)
@@ -158,6 +160,7 @@ class Automessages(commands.Cog):
     @automessage.command(name="list", aliases=["show"])
     @app_commands.default_permissions()
     async def automessage_list(self, ctx):
+        """List all automessages with their channels and intervals."""
         query = "SELECT name, channel_id, interval FROM auto_messages"
         rows = await self.bot.db.fetch(query)
         if not rows:

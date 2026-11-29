@@ -128,6 +128,7 @@ class XoTD(commands.Cog):
 
     @commands.group(name="qotd", invoke_without_command=True)
     async def qotd(self, ctx: "LunaCtx"):
+        """Manage the question of the day queue."""
         await ctx.invoke(self.qotd_view)
 
     @qotd.command(name="add")
@@ -159,6 +160,7 @@ class XoTD(commands.Cog):
 
     @qotd.command(name="view")
     async def qotd_view(self, ctx):
+        """View queued questions of the day and their dates."""
         if len(self.questions) == 0:
             await ctx.send("No questions in queue.")
             return
@@ -173,6 +175,7 @@ class XoTD(commands.Cog):
 
     @qotd.command(name="remove")
     async def qotd_remove(self, ctx, index: int):
+        """Remove a question from the queue by position."""
         if index < 1 or index > len(self.questions):
             await ctx.send("Invalid index.")
             return
@@ -188,6 +191,7 @@ class XoTD(commands.Cog):
 
     @commands.group(name="sotd", invoke_without_command=True)
     async def sotd(self, ctx: "LunaCtx"):
+        """Manage the song of the day queue."""
         await ctx.invoke(self.sotd_view)
 
     @sotd.command(name="add", aliases=["q"])
@@ -256,6 +260,7 @@ class XoTD(commands.Cog):
 
     @sotd.command(name="approve")
     async def approve_sotd(self, ctx, id: str):
+        """Approve a song of the day request."""
         idint = int(id, 16) // 67
 
         query = "SELECT user_id, data FROM xotd_tba WHERE id = $1"
@@ -290,6 +295,7 @@ class XoTD(commands.Cog):
 
     @sotd.command(name="deny")
     async def deny_sotd(self, ctx, id: str, *, reason: str):
+        """Deny a song of the day request with a reason."""
         idint = int(id, 16) // 67
 
         query = "SELECT user_id, data FROM xotd_tba WHERE id = $1"
@@ -318,6 +324,7 @@ class XoTD(commands.Cog):
     @sotd.command(name="view")
     @staff_only()
     async def sotd_view(self, ctx):
+        """View queued songs of the day and their dates."""
         if len(self.songs) == 0:
             await ctx.send("No songs in queue.")
             return
@@ -333,6 +340,7 @@ class XoTD(commands.Cog):
 
     @sotd.command(name="remove")
     async def sotd_remove(self, ctx, index: int):
+        """Remove a song from the queue by position."""
         if index < 1 or index > len(self.songs):
             await ctx.send("Invalid index.")
             return

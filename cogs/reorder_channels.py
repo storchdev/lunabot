@@ -256,6 +256,7 @@ class ReorderChannels(commands.Cog):
 
     @commands.command(name="reorder")
     async def reorder_channel_command(self, ctx, *, channel: discord.abc.GuildChannel):
+        """Move a channel's position with buttons."""
         view = ChannelReorderView(ctx, channel)
         view.message = await ctx.send(embed=view.embed, view=view)
 

@@ -105,6 +105,7 @@ class Confess(commands.Cog):
     @commands.command()
     @staff_only()
     async def confesslog(self, ctx, number: int):
+        """Look up who sent a confession (requires agreeing to an affirmation)."""
         query = "SELECT user_id FROM confessions WHERE id = $1"
         user_id = await self.bot.db.fetchval(query, number)
         if user_id is None:

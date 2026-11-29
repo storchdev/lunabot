@@ -57,6 +57,7 @@ class Vars(commands.Cog):
 
     @commands.command()
     async def setvar(self, ctx, name: str, *, value: str):
+        """Set a variable."""
         if value.startswith('"') and value.endswith('"'):
             value = value[1:-1]
 
@@ -65,6 +66,7 @@ class Vars(commands.Cog):
 
     @commands.command()
     async def getvar(self, ctx, name: str):
+        """Get a variable's value."""
         value = self.bot.vars.get(name)
         if value is None:
             results = "\n".join(
@@ -79,6 +81,7 @@ class Vars(commands.Cog):
 
     @commands.command()
     async def delvar(self, ctx, name: str):
+        """Delete a variable."""
         query = "DELETE FROM vars WHERE name = $1"
         await self.bot.db.execute(query, name)
         self.bot.vars.pop(name, None)
@@ -86,6 +89,7 @@ class Vars(commands.Cog):
 
     @commands.command()
     async def searchvars(self, ctx, limit: Optional[int] = 25, *, query: str):
+        """Search variables by name."""
         names = list(self.bot.vars.keys())
         if not names:
             await ctx.send("No variables found.", ephemeral=True)

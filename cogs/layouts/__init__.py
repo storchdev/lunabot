@@ -95,6 +95,7 @@ class Layouts(commands.Cog):
     @layout.command()
     @app_commands.default_permissions()
     async def fromembedmany(self, ctx, *, embed_names):
+        """Create layouts from several embeds at once (one embed name per line)."""
         embed_names = embed_names.strip().lower().split("\n")
         for embed_name in embed_names:
             await ctx.invoke(self.fromembed, embed_name=embed_name)
@@ -102,6 +103,7 @@ class Layouts(commands.Cog):
     @layout.command()
     @app_commands.default_permissions()
     async def edit(self, ctx, *, name):
+        """Edit a saved layout."""
         name = name.lower()
         if name not in self.bot.layouts:
             await ctx.send("There is no layout with that name.", ephemeral=True)
@@ -126,6 +128,7 @@ class Layouts(commands.Cog):
     @layout.command(aliases=["remove"])
     @app_commands.default_permissions()
     async def delete(self, ctx, *, name):
+        """Delete a saved layout."""
         name = name.lower()
         if name not in self.bot.layouts:
             await ctx.send("There is no layout with that name.", ephemeral=True)
@@ -138,6 +141,7 @@ class Layouts(commands.Cog):
     @layout.command(aliases=["view"])
     @app_commands.default_permissions()
     async def show(self, ctx, *, name):
+        """Preview a saved layout."""
         name = name.lower()
         if name not in self.bot.layouts:
             options = "\n".join(
@@ -159,6 +163,7 @@ class Layouts(commands.Cog):
     @layout.command(name="list")
     @app_commands.default_permissions()
     async def _list(self, ctx):
+        """List all saved layouts."""
         entries = list(self.bot.layouts.keys())
         if len(entries) == 0:
             await ctx.send("No layouts found.", ephemeral=True)
@@ -171,6 +176,7 @@ class Layouts(commands.Cog):
     @layout.command(name="search")
     @app_commands.default_permissions()
     async def _search(self, ctx, limit: Optional[int] = 25, *, query: str):
+        """Search saved layouts by name."""
         names = list(self.bot.layouts.keys())
         if not names:
             await ctx.send("No layouts found.", ephemeral=True)

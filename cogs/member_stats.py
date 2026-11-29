@@ -292,6 +292,7 @@ class MemberStats(commands.Cog):
 
     @commands.command()
     async def altstats(self, ctx, *, flags: StatsFlags):
+        """Graph join/leave rates over a time range."""
         stat = flags.stat
         start = await ctx.parse_dt(flags.start)
         end = await ctx.parse_dt(flags.end)
@@ -329,6 +330,7 @@ class MemberStats(commands.Cog):
 
     @commands.command(aliases=["absstats"])
     async def stats(self, ctx, *, flags: StatsFlags):
+        """Graph the server's member count over a time range."""
         start = await ctx.parse_dt(flags.start)
         end = await ctx.parse_dt(flags.end)
 

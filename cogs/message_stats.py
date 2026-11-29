@@ -221,6 +221,7 @@ class MessageStats(commands.Cog):
 
     @commands.command()
     async def msgstats(self, ctx, *, flags: MsgStatsFlags):
+        """Graph message volume over a time range."""
         start = await ctx.parse_dt(flags.start)
         end = await ctx.parse_dt(flags.end)
 
