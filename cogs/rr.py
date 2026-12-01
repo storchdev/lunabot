@@ -539,6 +539,8 @@ class RR(commands.Cog, name="Reaction Roles"):
             return await self.remove_reaction(payload)
 
         role = payload.member.guild.get_role(map[str(payload.emoji)])
+        if role is None:  # role was deleted
+            return await self.remove_reaction(payload)
         await payload.member.add_roles(role)
         query = """INSERT INTO
                        rr_selections (user_id, channel_id, message_id, role_id)
@@ -562,9 +564,13 @@ class RR(commands.Cog, name="Reaction Roles"):
             return
 
         guild = self.bot.get_guild(payload.guild_id)
-        member = guild.get_member(payload.user_id)
+        member = guild.get_member(payload.user_id) if guild else None
+        if member is None:
+            return
 
         role = member.guild.get_role(map[str(payload.emoji)])
+        if role is None:  # role was deleted
+            return
         await member.remove_roles(role)
         query = """DELETE FROM rr_selections
                    WHERE
