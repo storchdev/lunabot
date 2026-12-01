@@ -788,6 +788,9 @@ class ActivityEvent(commands.Cog):
             await spawn_msg.delete()
             return
 
+        # clear the claimed spawn message out of chat after a bit
+        await spawn_msg.delete(delay=SPAWN_MSG_DELETE_AFTER)
+
         player = self.players[user.id]
         layout = None
 
