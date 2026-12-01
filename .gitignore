@@ -14,3 +14,4 @@ guild_data.json
 *.log
 .ruff_cache/
 CLAUDE.md
+.backups/
