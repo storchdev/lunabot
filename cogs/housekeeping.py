@@ -135,11 +135,19 @@ class Housekeeping(commands.Cog):
         if len(name) > 28:
             name = name[:28]
         await asyncio.sleep(1)
-        await member.edit(nick=f"✿❀﹕{name}﹕")
+        try:
+            await member.edit(nick=f"✿❀﹕{name}﹕")
+        except discord.Forbidden:
+            self.bot.log(
+                f"couldn't set join nick for {member} ({member.id}) in "
+                f"{member.guild.name} ({member.guild.id}): missing permissions"
+            )
 
         if member.guild.id == self.bot.GUILD_ID:
             for gid in self.guild_server_ids:
                 gguild = self.bot.get_guild(gid)
+                if gguild is None:
+                    continue
                 role = gguild.get_role(
                     self.guild_data[str(gid)]["kick-warning-role-id"]
                 )
@@ -293,6 +301,8 @@ class Housekeeping(commands.Cog):
             # if ctx.guild.id not in self.guild_server_ids:
             #     return await ctx.send("This server isn't a guild server!")
 
+            if gguild is None:
+                continue
             for member in gguild.members:
                 query = "INSERT INTO guild_server_joins (guild_id, user_id, joined_at) VALUES ($1, $2, $3) ON CONFLICT (guild_id, user_id) DO NOTHING"
                 await self.bot.db.execute(
