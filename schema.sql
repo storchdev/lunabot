@@ -198,7 +198,10 @@ CREATE TABLE IF NOT EXISTS gacha_banners (
   consolation_max INTEGER NOT NULL DEFAULT 30000,
   common_refund INTEGER NOT NULL DEFAULT 25000,
   rare_refund INTEGER NOT NULL DEFAULT 50000,
-  sort_order INTEGER NOT NULL DEFAULT 0
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  -- pity chance ramps linearly from these pulls up to 100% at rare_pity / common_pity
+  rare_soft_pity INTEGER,
+  common_soft_pity INTEGER
 );
 
 -- role prizes set shop_item (granted to the inventory); badge prizes set badge_slot

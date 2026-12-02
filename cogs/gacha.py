@@ -63,6 +63,10 @@ class Banner:
     common_refund: int
     rare_refund: int
     sort_order: int
+    # pity ramps linearly from the soft pity pull up to a guarantee at the hard pity
+    # pull (rare_pity / common_pity); None = no ramp, just the hard guarantee
+    rare_soft_pity: int | None = None
+    common_soft_pity: int | None = None
     items: list[GachaItem] = field(default_factory=list)
 
     def is_open(self) -> bool:
@@ -77,6 +81,15 @@ class Banner:
 
     def refund(self, item: GachaItem) -> int:
         return self.rare_refund if item.rarity == "rare" else self.common_refund
+
+
+def pity_chance(count: int, soft: int | None, hard: int) -> float:
+    """Chance that pull number `count` (since the last new item) is a pity pull."""
+    if count >= hard:
+        return 1.0
+    if soft is None or count < soft:
+        return 0.0
+    return (count - soft + 1) / (hard - soft + 1)
 
 
 @dataclass
@@ -154,33 +167,46 @@ class Gacha(commands.Cog):
         since_rare: int,
         since_hit: int,
     ) -> tuple[PullResult, int, int]:
-        """Roll one pull. Returns the result and the updated pity counters."""
+        """Roll one pull. Returns the result and the updated pity counters.
+
+        Pity counts pulls since the last *new* item of that tier (since_rare for ☆,
+        since_hit for ♡), so duplicates never reset it. From the soft pity pull on,
+        the chance of a pity pull rises linearly until it's guaranteed at the hard
+        pity pull. A pity pull always gives a new item of its tier; a tier with
+        nothing new left never forces.
+        """
         since_rare += 1
         since_hit += 1
-        force_rare = since_rare >= banner.rare_pity
-        force_hit = since_hit >= banner.common_pity
+        new_rares = [it for it in banner.tier("rare") if it.name not in owned]
+        new_commons = [it for it in banner.tier("common") if it.name not in owned]
+        force_rare = bool(new_rares) and random.random() < pity_chance(
+            since_rare, banner.rare_soft_pity, banner.rare_pity
+        )
+        force_hit = bool(new_commons) and random.random() < pity_chance(
+            since_hit, banner.common_soft_pity, banner.common_pity
+        )
 
         r = random.random()
-        if force_rare or r < banner.rare_rate:
-            rarity, forced = "rare", force_rare
-        elif force_hit or r < banner.rare_rate + banner.common_rate:
-            rarity, forced = "common", force_hit
+        if force_rare:
+            rarity, pool = "rare", new_rares
+        elif r < banner.rare_rate:
+            rarity, pool = "rare", banner.tier("rare")
+        elif force_hit:
+            rarity, pool = "common", new_commons
+        elif r < banner.rare_rate + banner.common_rate:
+            rarity, pool = "common", banner.tier("common")
         else:
             amount = random.randint(banner.consolation_min, banner.consolation_max)
             return PullResult(None, lunara=amount), since_rare, since_hit
 
-        pool = banner.tier(rarity)
-        if forced:
-            # a pity pull shouldn't waste itself on a duplicate if it can help it
-            pool = [it for it in pool if it.name not in owned] or pool
         item = random.choice(pool)
+        if item.name in owned:
+            return PullResult(item, lunara=banner.refund(item)), since_rare, since_hit
 
         if rarity == "rare":
             since_rare = 0
-        since_hit = 0
-
-        if item.name in owned:
-            return PullResult(item, lunara=banner.refund(item)), since_rare, since_hit
+        else:
+            since_hit = 0
         return PullResult(item, new=True), since_rare, since_hit
 
     async def pull(
