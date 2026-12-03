@@ -420,3 +420,9 @@ CREATE TABLE IF NOT EXISTS staff_strikes (
   time TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (user_id, week_start)
 );
+
+CREATE TABLE IF NOT EXISTS verify_reminders (
+  user_id BIGINT PRIMARY KEY,
+  joined_at TIMESTAMPTZ NOT NULL,
+  stage SMALLINT NOT NULL
+);
